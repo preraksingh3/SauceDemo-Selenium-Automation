@@ -1,4 +1,3 @@
-
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -7,6 +6,7 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+@SuppressWarnings("deprecation")
 public class LoginTestNG {
     WebDriver driver;
 
@@ -17,30 +17,34 @@ public class LoginTestNG {
         driver.get("https://www.saucedemo.com/");
     }
 
-    @SuppressWarnings("deprecation")
-	@Test
+    @Test
     public void validLogin() {
-        driver.findElement(By.id("user-name")).sendKeys("standard_user");
-        driver.findElement(By.id("password")).sendKeys("secret_sauce");
-        driver.findElement(By.id("login-button")).click();
-
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login("standard_user", "secret_sauce");
         Assert.assertTrue(driver.getCurrentUrl().contains("inventory"));
+    }
+
+    @Test
+    public void invalidLogin() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login("standard_user", "wrong_password");
+        String msg = driver.findElement(By.cssSelector("h3[data-test='error']")).getText();
+        Assert.assertTrue(msg.contains("do not match"));
+    }
+
+    @Test
+    public void addToCart() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login("standard_user", "secret_sauce");
+
+        ProductsPage productsPage = new ProductsPage(driver);
+        productsPage.addBackpack();
+        productsPage.openCart();
+        Assert.assertTrue(driver.getCurrentUrl().contains("cart"));
     }
 
     @AfterMethod(alwaysRun = true)
     public void closeBrowser() {
         driver.quit();
-        
-    }
-  
-    @SuppressWarnings("deprecation")
-	@Test
-    public void invalidLogin() {
-    	driver.findElement(By.id("user-name")).sendKeys("standard_user");
-    	driver.findElement(By.id("password")).sendKeys("wrong_password");
-    	driver.findElement(By.id("login-button")).click();
-    	
-    	String msg = driver.findElement(By.cssSelector("h3[data-test='error']")).getText();
-    	Assert.assertTrue(msg.contains("do not match"));
     }
 }
