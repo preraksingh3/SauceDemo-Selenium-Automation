@@ -69,6 +69,44 @@ public class LoginTestNG {
         Assert.assertTrue(driver.getCurrentUrl().contains("checkout-step-one"));
     }
 
+    @Test
+    public void fillCheckoutDetails() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login("standard_user", "secret_sauce");
+
+        ProductsPage productsPage = new ProductsPage(driver);
+        productsPage.addBackpack();
+        productsPage.openCart();
+
+        CartPage cartPage = new CartPage(driver);
+        cartPage.makeCheckOut();
+
+        CheckoutPage checkoutPage = new CheckoutPage(driver);
+        checkoutPage.fillDetails("Prerak", "Singh", "301001");
+
+        Assert.assertTrue(driver.getCurrentUrl().contains("checkout-step-two"));
+    }
+
+    @Test
+    public void completeOrder() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login("standard_user", "secret_sauce");
+
+        ProductsPage productsPage = new ProductsPage(driver);
+        productsPage.addBackpack();
+        productsPage.openCart();
+
+        CartPage cartPage = new CartPage(driver);
+        cartPage.makeCheckOut();
+
+        CheckoutPage checkoutPage = new CheckoutPage(driver);
+        checkoutPage.fillDetails("Prerak", "Singh", "301001");
+
+        OverviewPage overviewPage = new OverviewPage(driver);
+        overviewPage.clickFinish();
+        Assert.assertEquals(overviewPage.getSuccessMessage(), "Thank you for your order!");
+    }
+
     @AfterMethod(alwaysRun = true)
     public void closeBrowser() {
         driver.quit();
