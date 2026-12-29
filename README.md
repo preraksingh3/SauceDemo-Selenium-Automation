@@ -9,9 +9,10 @@ Login, add a product, enter customer details, finish the order and verify the su
 - Valid login
 - Invalid login
 - Add to cart
+- Checkout (first step)
 
 ## Design
-The TestNG tests use the Page Object Model (LoginPage, ProductsPage).
+The TestNG tests use the Page Object Model (LoginPage, ProductsPage, CartPage).
 
 ## Tools
 Java, Selenium WebDriver, TestNG, Eclipse

@@ -1,6 +1,10 @@
+import java.util.HashMap;
+import java.util.Map;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -12,7 +16,15 @@ public class LoginTestNG {
 
     @BeforeMethod
     public void openBrowser() {
-        driver = new ChromeDriver();
+        ChromeOptions options = new ChromeOptions();
+
+        Map<String, Object> prefs = new HashMap<>();
+        prefs.put("credentials_enable_service", false);
+        prefs.put("profile.password_manager_enabled", false);
+        prefs.put("profile.password_manager_leak_detection", false);
+        options.setExperimentalOption("prefs", prefs);
+
+        driver = new ChromeDriver(options);
         driver.manage().window().maximize();
         driver.get("https://www.saucedemo.com/");
     }
@@ -41,6 +53,20 @@ public class LoginTestNG {
         productsPage.addBackpack();
         productsPage.openCart();
         Assert.assertTrue(driver.getCurrentUrl().contains("cart"));
+    }
+
+    @Test
+    public void checkout() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.login("standard_user", "secret_sauce");
+
+        ProductsPage productsPage = new ProductsPage(driver);
+        productsPage.addBackpack();
+        productsPage.openCart();
+
+        CartPage cartPage = new CartPage(driver);
+        cartPage.makeCheckOut();
+        Assert.assertTrue(driver.getCurrentUrl().contains("checkout-step-one"));
     }
 
     @AfterMethod(alwaysRun = true)
